@@ -1,0 +1,43 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+df=pd.read_csv('/content/NAAC accreditation of Institutions.csv.zip')
+df.head()
+df.drop([0,1,2,3],inplace=True)
+df.drop(df.iloc[:,7:88],inplace=True,axis=1)
+df.drop(df.columns[0],inplace=True,axis=1)
+df.head()
+df.rename(columns={'National Assessment and Accreditation Council, Bengaluru':'Sr.No','Unnamed: 2':'College Name','Unnamed: 3':'State'
+          ,'Unnamed: 4':'Score','Unnamed: 5':'Grade','Unnamed: 6':'Valid Upto'}, inplace=True)
+df.head()
+df
+# description of data
+print("Count : " , df['College Name'].size)
+print("Max Score : " , df['Score'].max())
+print("Min Score : ", df['Score'].min())
+grades = df['Grade'].unique()
+grades_val = []
+for i in grades:
+    grades_val.append( df[df['Grade']==i].all(1).count() )
+print(grades , grades_val)
+df['State'] = df['State'].str.strip()
+df['State'] = df['State'].str.lower()
+df['State'].unique()
+figure, axis = plt.subplots(9, 4 , figsize=(20, 25))
+plt.subplots_adjust(left=None, bottom=None, right=None, top=None, wspace=None, hspace=0.5)
+row , column = 0 , 0
+# statewise distribution
+states = []
+for i in df['State'].unique():
+
+    state_df = df[df['State'] == i]
+    grade_val = []
+    for j in grades:
+        grade_val.append(state_df[state_df['Grade'] == j]['College Name'].count())
+    axis[row,column].bar(grades , grade_val)
+    axis[row,column].set_title(i)
+    if(column >= 3):
+        column = 0
+        row = row + 1
+    else:
+        column = column + 1
